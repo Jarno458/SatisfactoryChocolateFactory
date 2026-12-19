@@ -32,9 +32,9 @@ public:
 	TMap<TSubclassOf<AFGBuildable>, TSubclassOf<UFGFactorySkinActorData>> SkinOverrides;
 
 private:
-	FDelegateHandle pipelineFlowIndicatorGetFluidDescriptorHandle;
+	TArray<AFGBuildable*> buildableCDOs;
+
+	void ApplySkinOverrides();
 
 	void PipelineFlowIndicatorUpdateVisualsHook(TCallScope<void(*)(AFGBuildablePipelineFlowIndicator*, float)>& func, AFGBuildablePipelineFlowIndicator* pipelineFlowIndicator, float dt);
-
-
 };
