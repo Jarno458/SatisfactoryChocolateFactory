@@ -9,6 +9,6 @@ public class ChocolateFactory : ModuleRules
 		bUseUnity = false;
 		OptimizeCode = CodeOptimization.Never;//CodeOptimization.InShippingBuildsOnly;
 
-		PublicDependencyModuleNames.AddRange(["Core", "CoreUObject", "Engine", "GameplayTags", "FactoryGame", "SML"]);
+		PublicDependencyModuleNames.AddRange(["Core", "CoreUObject", "Engine", "UMG", "GameplayTags", "FactoryGame", "SML"]);
 	}
 }

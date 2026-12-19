@@ -1,5 +1,6 @@
 #include "ChocolateUtils.h"
 
+#include "Components/PanelWidget.h"
 #include "Logging/StructuredLog.h"
 #include "Engine/BlueprintGeneratedClass.h"
 #include "Engine/Texture2D.h"
@@ -27,4 +28,19 @@ UTexture2D* UChocolateUtils::GetCostIconForSchematic(TSubclassOf<UFGSchematic> s
 	}
 
 	return icon;
+}
+
+UWidget* UChocolateUtils::GetActualFirstChildWidgetOfClass(UWidget* rootWidget, TSubclassOf<UWidget> widgetClass)
+{
+	UPanelWidget* panelWidget = Cast<UPanelWidget>(rootWidget);
+	if (!IsValid(panelWidget))
+		return nullptr;
+
+	for (UWidget* childWidget : panelWidget->GetAllChildren())
+	{
+		if (childWidget->IsA(widgetClass))
+			return childWidget;
+	}
+
+	return nullptr;
 };
