@@ -12,7 +12,11 @@ void FChocolateFactoryModule::StartupModule()
 {
 	if (!WITH_EDITOR)
 	{
+		DubaiChoco = LoadClass<UFGItemDescriptor>(nullptr, TEXT("/ChocolateFactory/Parts/Desc_DubaiChocolate.Desc_DubaiChocolate_C"));
+		DubaiChocoFakeGass = LoadClass<UFGItemDescriptor>(nullptr, TEXT("/ChocolateFactory/Parts/Desc_DubaiChocolate_FakeGas.Desc_DubaiChocolate_FakeGas_C"));
+
 		hologramCheckCanAffordHandle = SUBSCRIBE_UOBJECT_METHOD(AFGHologram, CheckCanAfford, CheckCanAffordHook);
+		pipelineFlowIndicatorGetFluidDescriptorHandle = SUBSCRIBE_UOBJECT_METHOD(AFGBuildablePipelineFlowIndicator, UpdateVisuals, PipelineFlowIndicatorUpdateVisualsHook);
 	}
 }
 
@@ -22,6 +26,9 @@ void FChocolateFactoryModule::ShutdownModule()
 	{
 		if (hologramCheckCanAffordHandle.IsValid())
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGHologram, CheckCanAfford, hologramCheckCanAffordHandle);
+		  
+		if (pipelineFlowIndicatorGetFluidDescriptorHandle.IsValid())
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildablePipelineFlowIndicator, UpdateVisuals, pipelineFlowIndicatorGetFluidDescriptorHandle);
 	}
 }
 
@@ -43,6 +50,15 @@ void FChocolateFactoryModule::CheckCanAffordHook(TCallScope<void(*)(AFGHologram*
 
 
 	}*/
+}
+
+TSubclassOf<UFGItemDescriptor> FChocolateFactoryModule::DubaiChoco = nullptr;
+TSubclassOf<UFGItemDescriptor> FChocolateFactoryModule::DubaiChocoFakeGass = nullptr;
+
+void FChocolateFactoryModule::PipelineFlowIndicatorUpdateVisualsHook(TCallScope<void(*)(AFGBuildablePipelineFlowIndicator*, float)>& func, AFGBuildablePipelineFlowIndicator* pipelineFlowIndicator, float dt)
+{
+	if (pipelineFlowIndicator->GetmFluidDescriptor() == DubaiChoco)
+		pipelineFlowIndicator->SetmFluidDescriptor(DubaiChocoFakeGass);
 }
 
 #undef LOCTEXT_NAMESPACE
