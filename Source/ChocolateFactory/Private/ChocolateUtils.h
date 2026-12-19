@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "FGSchematic.h"
 #include "Kismet/BlueprintFunctionLibrary.h"
 #include "Subsystem/SubsystemActorManager.h"
 #include "ChocolateUtils.generated.h"
@@ -13,8 +14,8 @@ class UChocolateUtils : public UBlueprintFunctionLibrary
 	GENERATED_BODY()
 
 public:
-	UFUNCTION(BlueprintCallable, Category = "Skins")
-	static void RefreshClassDefaults(UClass* Class);
+	UFUNCTION(BlueprintPure)
+	static UTexture2D* GetCostIconForSchematic(TSubclassOf<UFGSchematic> schematic);
 
 	template<typename T>
 	static T* GetSubsystemActorIncludingParentClasses(UWorld* world) {
