@@ -4,7 +4,6 @@
 #include "Logging/StructuredLog.h"
 #include "Engine/BlueprintGeneratedClass.h"
 #include "Engine/Texture2D.h"
-#include "Blueprint/WidgetTree.h" // <-- Add this include to resolve UWidgetTree* incomplete type
 
 DEFINE_LOG_CATEGORY(LogChocolateUtils)
 
