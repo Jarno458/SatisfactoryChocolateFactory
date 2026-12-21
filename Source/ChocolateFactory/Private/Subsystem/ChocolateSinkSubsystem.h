@@ -17,11 +17,13 @@ class AChocolateSinkSubsystem : public AModSubsystem
 public:
 	AChocolateSinkSubsystem();
 
-	static AChocolateSinkSubsystem* Get(UWorld* world);
+	static AChocolateSinkSubsystem* Get(const UWorld* world);
 	UFUNCTION(BlueprintPure, Category = "Schematic", DisplayName = "Get Chocolate Sink Subsystem", Meta = (DefaultToSelf = "worldContext"))
-	static AChocolateSinkSubsystem* Get(UObject* worldContext);
+	static AChocolateSinkSubsystem* Get(const UObject* worldContext);
 
 protected:
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
 
@@ -29,23 +31,18 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	TSubclassOf<UFGItemDescriptor> GoldenCouponClass;
 
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
-	TArray<TSubclassOf<UFGItemDescriptor>> OrderedTrainParts;
-
 private:
-	TMap<TWeakObjectPtr<AFGBuildableResourceSink>, int8> NextTrainPartIndex;
-
 	UPROPERTY(SaveGame, Replicated)
-	int TotalGoldenTickets = 0;
+	int totalGoldenTickets;
 
 public:
 	UFUNCTION(BlueprintPure)
 	TSubclassOf<UFGItemDescriptor> GetGoldenCouponClass() const { return GoldenCouponClass; };
 
 	UFUNCTION(BlueprintPure)
-	int GetTotalGoldenTickets() const { return TotalGoldenTickets; };
+	int GetTotalGoldenTickets() const { return totalGoldenTickets; };
 
-	void FactoryCollectInput(AFGBuildableResourceSink* self);
+	void RewardGoldenTickets(int count);
 
 private:
 

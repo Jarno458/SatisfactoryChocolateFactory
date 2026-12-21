@@ -3,9 +3,12 @@
 #include "Modules/ModuleManager.h"
 #include "FGSchematic.h"
 #include "FGResourceSinkSubsystem.h"
+#include "Buildables/FGBuildableResourceSink.h"
 #include "Buildables/FGBuildableResourceSinkShop.h"
+#include "Patching/NativeHookManager.h"
 #include "Subsystem/ChocolateSinkSubsystem.h"
 
+DECLARE_LOG_CATEGORY_EXTERN(LogChocolateFactoryModule, Log, All);
 
 class FChocolateFactoryModule : public FDefaultGameModuleImpl {
 public:
@@ -21,7 +24,7 @@ private:
 
 	//hooks
 	static void PurchaseResourceSinkSchematicsHook(TCallScope<bool(*)(AFGBuildableResourceSinkShop*, UFGInventoryComponent*, TArray<TSubclassOf<UFGSchematic>>)>& func, AFGBuildableResourceSinkShop* shop, UFGInventoryComponent* playerInventory, TArray<TSubclassOf<UFGSchematic>> schematics);
-	static void CanAffordResourceSinkSchematicsHook(TCallScope<bool(*)(AFGResourceSinkSubsystem*, UFGInventoryComponent*, TArray<TSubclassOf<UFGSchematic>>)>& func, AFGResourceSinkSubsystem* sinkSubsystem, UFGInventoryComponent* playerInventory, TArray<TSubclassOf<UFGSchematic>> schematics);
+	static void CanAffordResourceSinkSchematicsHook(TCallScope<bool(*)(const AFGResourceSinkSubsystem*, UFGInventoryComponent*, TArray<TSubclassOf<UFGSchematic>>)>& func, const AFGResourceSinkSubsystem* sinkSubsystem, UFGInventoryComponent* playerInventory, TArray<TSubclassOf<UFGSchematic>> schematics);
 	static void GetCostOfSchematicsHook(TCallScope<int(*)(const AFGResourceSinkSubsystem*, TArray<TSubclassOf<UFGSchematic>>)> & func, const AFGResourceSinkSubsystem* sinkSubsystem, const TArray<TSubclassOf<UFGSchematic>>& schematics);
 	static void SinkFactoryCollectInputHook(TCallScope<void(*)(AFGBuildableResourceSink*)>& func, AFGBuildableResourceSink* self);
 

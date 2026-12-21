@@ -1,6 +1,9 @@
 #include "ChocolateFactoryModule.h"
 
+#include "ChocolateResourceSinkComponent.h"
+
 IMPLEMENT_GAME_MODULE(FChocolateFactoryModule, ChocolateFactory);
+DEFINE_LOG_CATEGORY(LogChocolateFactoryModule);
 
 void FChocolateFactoryModule::StartupModule()
 {
@@ -15,7 +18,7 @@ void FChocolateFactoryModule::StartupModule()
 	    SinkFactoryCollectInputHandle = SUBSCRIBE_METHOD_VIRTUAL(AFGBuildableResourceSink::Factory_CollectInput_Implementation, circuitSubsystem, [this](auto& func, AFGBuildableResourceSink* self, float deltaTime) {
 			TickCircuitSubsystem(func, self, deltaTime);
 		});*/
-        SinkFactoryCollectInputHandle = SUBSCRIBE_UOBJECT_METHOD(AFGBuildableResourceSink, Factory_CollectInput_Implementation, );
+        SinkFactoryCollectInputHandle = SUBSCRIBE_UOBJECT_METHOD(AFGBuildableResourceSink, Factory_CollectInput_Implementation, SinkFactoryCollectInputHook);
 
 	}
 }
@@ -81,7 +84,7 @@ void FChocolateFactoryModule::PurchaseResourceSinkSchematicsHook(TCallScope<bool
     func.Override(purchased);
 }
 
-void FChocolateFactoryModule::CanAffordResourceSinkSchematicsHook(TCallScope<bool(*)(AFGResourceSinkSubsystem*, UFGInventoryComponent*, TArray<TSubclassOf<UFGSchematic>>)>& func, AFGResourceSinkSubsystem* sinkSubsystem, UFGInventoryComponent* playerInventory, TArray<TSubclassOf<UFGSchematic>> schematics)
+void FChocolateFactoryModule::CanAffordResourceSinkSchematicsHook(TCallScope<bool(*)(const AFGResourceSinkSubsystem*, UFGInventoryComponent*, TArray<TSubclassOf<UFGSchematic>>)>& func, const AFGResourceSinkSubsystem* sinkSubsystem, UFGInventoryComponent* playerInventory, TArray<TSubclassOf<UFGSchematic>> schematics)
 {
     UE_LOGFMT(LogChocolateFactoryModule, Display, "AFGResourceSinkSubsystem::CanAffordResourceSinkSchematics()");
 
@@ -132,7 +135,7 @@ int FChocolateFactoryModule::GetAffordableGoldenTicketsForResourceSinkSchematics
         return -1;
     }
 
-    TSubclassOf<UFGItemDescriptor> goldenCouponClass = ChocolateSinkSubsystem->GetGoldenCouponItemDescriptor();
+    TSubclassOf<UFGItemDescriptor> goldenCouponClass = ChocolateSinkSubsystem->GetGoldenCouponClass();
     if (!IsValid(goldenCouponClass))
     {
         UE_LOGFMT(LogChocolateFactoryModule, Error, "GetAffordableGoldenTicketsForResourceSinkSchematics() - GoldenCouponClass is not valid");
@@ -154,7 +157,7 @@ int FChocolateFactoryModule::GetTicketCost(const TSubclassOf<UFGItemDescriptor> 
     }
 
     int totalGoldenTicketCost = 0;
-    for (TSubclassOf<UFGSchematic>& schematic : schematics)
+    for (const TSubclassOf<UFGSchematic>& schematic : schematics)
     {
         TArray<FItemAmount> costs = UFGSchematic::GetCost(schematic);
         if (costs.Num() > 0)
@@ -179,7 +182,7 @@ TArray<TSubclassOf<UFGSchematic>> FChocolateFactoryModule::RemovedSchematicsThat
 
     TArray<TSubclassOf<UFGSchematic>> filteredSchematics;
 
-    for (TSubclassOf<UFGSchematic>& schematic : schematics)
+    for (const TSubclassOf<UFGSchematic>& schematic : schematics)
     {
         TArray<FItemAmount> costs = UFGSchematic::GetCost(schematic);
         if (costs.Num() > 0)
@@ -197,17 +200,15 @@ TArray<TSubclassOf<UFGSchematic>> FChocolateFactoryModule::RemovedSchematicsThat
 
 void FChocolateFactoryModule::SinkFactoryCollectInputHook(TCallScope<void(*)(AFGBuildableResourceSink*)>& func, AFGBuildableResourceSink* sink)
 {
-    UE_LOGFMT(LogChocolateFactoryModule, Display, "SinkFactoryCollectInputHook()");
-
     if (!IsValid(sink) || !sink->HasAuthority())
         return;
  
-    AChocolateSinkSubsystem* ChocolateSinkSubsystem = AChocolateSinkSubsystem::Get(sink->GetWorld());
-    if (!IsValid(ChocolateSinkSubsystem))
+    UChocolateResourceSinkComponent* ChocolateResourceSinkComponent = UChocolateResourceSinkComponent::Get(sink);
+    if (!IsValid(ChocolateResourceSinkComponent))
     {
-        UE_LOGFMT(LogChocolateFactoryModule, Error, "SinkFactoryCollectInputHook() - ChocolateSinkSubsystem is not valid");
+        UE_LOGFMT(LogChocolateFactoryModule, Error, "SinkFactoryCollectInputHook() - ChocolateResourceSinkComponent is not valid");
         return;
     }
 
-    ChocolateSinkSubsystem->FactoryCollectInput(sink);
+    ChocolateResourceSinkComponent->FactoryCollectInput();
 }
