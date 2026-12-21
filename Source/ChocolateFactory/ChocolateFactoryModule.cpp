@@ -1,3 +1,213 @@
 #include "ChocolateFactoryModule.h"
 
-IMPLEMENT_GAME_MODULE(FArchipelagoModule, ChocolateFactory);
+IMPLEMENT_GAME_MODULE(FChocolateFactoryModule, ChocolateFactory);
+
+void FChocolateFactoryModule::StartupModule()
+{
+	if (!WITH_EDITOR)
+	{
+		PurchaseResourceSinkSchematicsHandle = SUBSCRIBE_UOBJECT_METHOD(AFGBuildableResourceSinkShop, PurchaseResourceSinkSchematics, PurchaseResourceSinkSchematicsHook);
+		CanAffordResourceSinkSchematicsHandle = SUBSCRIBE_UOBJECT_METHOD(AFGResourceSinkSubsystem, CanAffordResourceSinkSchematics, CanAffordResourceSinkSchematicsHook);
+		GetCostOfSchematicsHandle = SUBSCRIBE_UOBJECT_METHOD(AFGResourceSinkSubsystem, GetCostOfSchematics, GetCostOfSchematicsHook);
+
+        // cannot use UOBJECT method here, as it does not suppport virtual methods
+        /*AFGBuildableResourceSink* circuitSubsystem = GetMutableDefault<AFGBuildableResourceSink>();
+	    SinkFactoryCollectInputHandle = SUBSCRIBE_METHOD_VIRTUAL(AFGBuildableResourceSink::Factory_CollectInput_Implementation, circuitSubsystem, [this](auto& func, AFGBuildableResourceSink* self, float deltaTime) {
+			TickCircuitSubsystem(func, self, deltaTime);
+		});*/
+        SinkFactoryCollectInputHandle = SUBSCRIBE_UOBJECT_METHOD(AFGBuildableResourceSink, Factory_CollectInput_Implementation, );
+
+	}
+}
+
+void FChocolateFactoryModule::ShutdownModule()
+{
+	if (!WITH_EDITOR)
+	{
+		if (PurchaseResourceSinkSchematicsHandle.IsValid())
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableResourceSinkShop, PurchaseResourceSinkSchematics, PurchaseResourceSinkSchematicsHandle);
+        if (CanAffordResourceSinkSchematicsHandle.IsValid())
+            UNSUBSCRIBE_UOBJECT_METHOD(AFGResourceSinkSubsystem, CanAffordResourceSinkSchematics, CanAffordResourceSinkSchematicsHandle);
+        if (GetCostOfSchematicsHandle.IsValid())
+            UNSUBSCRIBE_UOBJECT_METHOD(AFGResourceSinkSubsystem, GetCostOfSchematics, GetCostOfSchematicsHandle);
+        if (SinkFactoryCollectInputHandle.IsValid())
+            UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableResourceSink, Factory_CollectInput_Implementation, SinkFactoryCollectInputHandle);
+            //UNSUBSCRIBE_METHOD(AFGBuildableResourceSink::Factory_CollectInput_Implementation, SinkFactoryCollectInputHandle);
+	}
+}
+
+void FChocolateFactoryModule::PurchaseResourceSinkSchematicsHook(TCallScope<bool(*)(AFGBuildableResourceSinkShop*, UFGInventoryComponent*, TArray<TSubclassOf<UFGSchematic>>)>& func, AFGBuildableResourceSinkShop* shop, UFGInventoryComponent* playerInventory, TArray<TSubclassOf<UFGSchematic>> schematics)
+{
+    UE_LOGFMT(LogChocolateFactoryModule, Display, "AFGBuildableResourceSinkShop::PurchaseResourceSinkSchematics()");
+
+    if (!IsValid(shop) || !IsValid(playerInventory)) {
+        UE_LOGFMT(LogChocolateFactoryModule, Error, "AFGBuildableResourceSinkShop::PurchaseResourceSinkSchematics() - shop or inventory is not valid");
+        return;
+    }
+
+    if (!shop->HasAuthority())
+    {
+        UE_LOGFMT(LogChocolateFactoryModule, Error, "AFGBuildableResourceSinkShop::PurchaseResourceSinkSchematics() - called from client");
+        return;
+    }
+
+    int affordableGoldenTicketCost = GetAffordableGoldenTicketsForResourceSinkSchematics(shop->GetWorld(), playerInventory, schematics);
+    if (affordableGoldenTicketCost < 0)
+    {
+        UE_LOGFMT(LogChocolateFactoryModule, Display, "AFGBuildableResourceSinkShop::PurchaseResourceSinkSchematics() - not enough golden tickets!");
+        func.Override(false);
+        return;
+    }
+
+    AChocolateSinkSubsystem* ChocolateSinkSubsystem = AChocolateSinkSubsystem::Get(shop->GetWorld());
+    if (!IsValid(ChocolateSinkSubsystem))
+    {
+        UE_LOGFMT(LogChocolateFactoryModule, Error, "AFGBuildableResourceSinkShop::PurchaseResourceSinkSchematics() - ChocolateSinkSubsystem is not valid");
+        return;
+    }
+
+    bool purchased = func(shop, playerInventory, schematics);
+
+    if (purchased)
+    {
+        UE_LOGFMT(LogChocolateFactoryModule, Display, "AFGBuildableResourceSinkShop::PurchaseResourceSinkSchematics() - purchase successful");
+        playerInventory->Remove(ChocolateSinkSubsystem->GetGoldenCouponClass(), affordableGoldenTicketCost);
+    }
+    else
+    {
+        UE_LOGFMT(LogChocolateFactoryModule, Warning, "AFGBuildableResourceSinkShop::PurchaseResourceSinkSchematics() - purchase failed");
+    } 
+    
+    func.Override(purchased);
+}
+
+void FChocolateFactoryModule::CanAffordResourceSinkSchematicsHook(TCallScope<bool(*)(AFGResourceSinkSubsystem*, UFGInventoryComponent*, TArray<TSubclassOf<UFGSchematic>>)>& func, AFGResourceSinkSubsystem* sinkSubsystem, UFGInventoryComponent* playerInventory, TArray<TSubclassOf<UFGSchematic>> schematics)
+{
+    UE_LOGFMT(LogChocolateFactoryModule, Display, "AFGResourceSinkSubsystem::CanAffordResourceSinkSchematics()");
+
+    if (!IsValid(sinkSubsystem) || !IsValid(playerInventory)) {
+        UE_LOGFMT(LogChocolateFactoryModule, Error, "AFGResourceSinkSubsystem::CanAffordResourceSinkSchematics() - sink subsystem or inventory is not valid");
+        return;
+    }
+
+    if (GetAffordableGoldenTicketsForResourceSinkSchematics(sinkSubsystem->GetWorld(), playerInventory, schematics) < 0)
+    {
+        UE_LOGFMT(LogChocolateFactoryModule, Warning, "AFGResourceSinkSubsystem::CanAffordResourceSinkSchematics() - not enough golden tickets!");
+        func.Override(false);
+        return;
+    }
+
+    TArray<TSubclassOf<UFGSchematic>> normalSchematics = RemovedSchematicsThatDoneUseCostItem(sinkSubsystem->GetCouponClass(), schematics);
+
+    func.Override(func(sinkSubsystem, playerInventory, normalSchematics));
+}
+
+void FChocolateFactoryModule::GetCostOfSchematicsHook(TCallScope<int(*)(const AFGResourceSinkSubsystem*, TArray<TSubclassOf<UFGSchematic>>)> & func, const AFGResourceSinkSubsystem* sinkSubsystem, const TArray<TSubclassOf<UFGSchematic>>& schematics)
+{
+    UE_LOGFMT(LogChocolateFactoryModule, Display, "ChocolateFactoryModule::GetCostOfSchematicsHook()");
+
+    if (!IsValid(sinkSubsystem))
+    {
+        UE_LOGFMT(LogChocolateFactoryModule, Error, "GetCostOfSchematicsHook() - SinkSubsystem is not valid");
+        return;
+    }
+
+    TArray<TSubclassOf<UFGSchematic>> normalSchematics = RemovedSchematicsThatDoneUseCostItem(sinkSubsystem->GetCouponClass(), schematics);
+
+    func.Override(func(sinkSubsystem, normalSchematics));
+}
+
+int FChocolateFactoryModule::GetAffordableGoldenTicketsForResourceSinkSchematics(const UWorld* world, const UFGInventoryComponent* playerInventory, const TArray<TSubclassOf<UFGSchematic>>& schematics)
+{
+    if (!IsValid(world))
+    {
+        UE_LOGFMT(LogChocolateFactoryModule, Error, "GetAffordableGoldenTicketsForResourceSinkSchematics() - World is not valid");
+        return -1;
+    }
+
+    AChocolateSinkSubsystem* ChocolateSinkSubsystem = AChocolateSinkSubsystem::Get(world);
+    if (!IsValid(ChocolateSinkSubsystem))
+    {
+        UE_LOGFMT(LogChocolateFactoryModule, Error, "GetAffordableGoldenTicketsForResourceSinkSchematics() - ChocolateSinkSubsystem is not valid");
+        return -1;
+    }
+
+    TSubclassOf<UFGItemDescriptor> goldenCouponClass = ChocolateSinkSubsystem->GetGoldenCouponItemDescriptor();
+    if (!IsValid(goldenCouponClass))
+    {
+        UE_LOGFMT(LogChocolateFactoryModule, Error, "GetAffordableGoldenTicketsForResourceSinkSchematics() - GoldenCouponClass is not valid");
+        return -1;
+    }
+
+    int totalGoldenTicketCost = GetTicketCost(goldenCouponClass, schematics);
+    int ownedGoldenTickets = playerInventory->GetNumItems(goldenCouponClass);
+
+    return totalGoldenTicketCost <= ownedGoldenTickets ? totalGoldenTicketCost : -1;
+}
+
+int FChocolateFactoryModule::GetTicketCost(const TSubclassOf<UFGItemDescriptor> costItemClass, const TArray<TSubclassOf<UFGSchematic>>& schematics)
+{
+    if (!IsValid(costItemClass))
+    {
+        UE_LOGFMT(LogChocolateFactoryModule, Error, "GetTicketCost() - CostItemClass is not valid");
+        return 0;
+    }
+
+    int totalGoldenTicketCost = 0;
+    for (TSubclassOf<UFGSchematic>& schematic : schematics)
+    {
+        TArray<FItemAmount> costs = UFGSchematic::GetCost(schematic);
+        if (costs.Num() > 0)
+        {
+            TSubclassOf<UFGItemDescriptor> itemDescriptor = costs[0].ItemClass;
+            if (IsValid(itemDescriptor) && itemDescriptor == costItemClass)
+            {
+                totalGoldenTicketCost += costs[0].Amount;
+            }
+        }
+    }
+
+    return totalGoldenTicketCost;
+}
+
+TArray<TSubclassOf<UFGSchematic>> FChocolateFactoryModule::RemovedSchematicsThatDoneUseCostItem(const TSubclassOf<UFGItemDescriptor> costItemClass, const TArray<TSubclassOf<UFGSchematic>>& schematics){
+    if (!IsValid(costItemClass))
+    {
+        UE_LOGFMT(LogChocolateFactoryModule, Error, "RemovedSchematicsThatDoneUseCostItem() - CostItemClass is not valid");
+        return TArray<TSubclassOf<UFGSchematic>>();
+    }
+
+    TArray<TSubclassOf<UFGSchematic>> filteredSchematics;
+
+    for (TSubclassOf<UFGSchematic>& schematic : schematics)
+    {
+        TArray<FItemAmount> costs = UFGSchematic::GetCost(schematic);
+        if (costs.Num() > 0)
+        {
+            TSubclassOf<UFGItemDescriptor> itemDescriptor = costs[0].ItemClass;
+            if (IsValid(itemDescriptor) && itemDescriptor == costItemClass)
+            {
+                filteredSchematics.Add(schematic);
+            }
+        }
+    }
+
+    return filteredSchematics;
+}
+
+void FChocolateFactoryModule::SinkFactoryCollectInputHook(TCallScope<void(*)(AFGBuildableResourceSink*)>& func, AFGBuildableResourceSink* sink)
+{
+    UE_LOGFMT(LogChocolateFactoryModule, Display, "SinkFactoryCollectInputHook()");
+
+    if (!IsValid(sink) || !sink->HasAuthority())
+        return;
+ 
+    AChocolateSinkSubsystem* ChocolateSinkSubsystem = AChocolateSinkSubsystem::Get(sink->GetWorld());
+    if (!IsValid(ChocolateSinkSubsystem))
+    {
+        UE_LOGFMT(LogChocolateFactoryModule, Error, "SinkFactoryCollectInputHook() - ChocolateSinkSubsystem is not valid");
+        return;
+    }
+
+    ChocolateSinkSubsystem->FactoryCollectInput(sink);
+}
