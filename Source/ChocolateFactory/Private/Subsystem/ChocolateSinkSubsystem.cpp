@@ -4,6 +4,7 @@
 #include "Engine/Engine.h"
 #include "Subsystem/SubsystemActorManager.h"
 #include "Logging/StructuredLog.h"
+#include "Net/UnrealNetwork.h"
 
 DEFINE_LOG_CATEGORY(LogChocolateSinkSubsystem);
 
@@ -15,14 +16,21 @@ AChocolateSinkSubsystem::AChocolateSinkSubsystem() : Super() {
 	ReplicationPolicy = ESubsystemReplicationPolicy::SpawnOnServer_Replicate;
 }
 
-AChocolateSinkSubsystem* AChocolateSinkSubsystem::Get(UWorld* world) {
+AChocolateSinkSubsystem* AChocolateSinkSubsystem::Get(const UWorld* world) {
 	return UChocolateUtils::GetSubsystemActorIncludingParentClasses<AChocolateSinkSubsystem>(world);
 }
 
-AChocolateSinkSubsystem* AChocolateSinkSubsystem::Get(UObject* worldContext) {
+AChocolateSinkSubsystem* AChocolateSinkSubsystem::Get(const UObject* worldContext) {
 	UWorld* world = GEngine->GetWorldFromContextObject(worldContext, EGetWorldErrorMode::Assert);
 
 	return Get(world);
+}
+
+void AChocolateSinkSubsystem::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);	
+
+	DOREPLIFETIME(AChocolateSinkSubsystem, totalGoldenTickets);
 }
 
 void AChocolateSinkSubsystem::BeginPlay() {
@@ -35,3 +43,9 @@ void AChocolateSinkSubsystem::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 }
 
+void AChocolateSinkSubsystem::RewardGoldenTickets(int count)
+{
+	FPlatformAtomics::InterlockedAdd(&totalGoldenTickets, count);
+
+	 //read in cpp with FPlatformAtomics::AtomicRead(&totalGoldenTickets);
+}

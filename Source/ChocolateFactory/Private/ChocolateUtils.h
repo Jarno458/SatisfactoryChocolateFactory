@@ -22,7 +22,7 @@ public:
 	static UWidget* GetActualFirstChildWidgetOfClass(UWidget* rootWidget, TSubclassOf< UWidget > widgetClass);
 
 	template<typename T>
-	static T* GetSubsystemActorIncludingParentClasses(UWorld* world) {
+	static T* GetSubsystemActorIncludingParentClasses(const UWorld* world) {
 		USubsystemActorManager* SubsystemActorManager = world->GetSubsystem<USubsystemActorManager>();
 		fgcheck(SubsystemActorManager);
 
