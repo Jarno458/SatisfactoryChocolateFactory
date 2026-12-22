@@ -31,7 +31,34 @@ void UChocolateResourceSinkComponent::GetLifetimeReplicatedProps(TArray<FLifetim
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
-	DOREPLIFETIME(UChocolateResourceSinkComponent, nextTrainPartIndex);
+	DOREPLIFETIME(UChocolateResourceSinkComponent, mPropertyReplicator);
+}
+
+void UChocolateResourceSinkComponent::GetConditionalReplicatedProps(TArray<FFGCondReplicatedProperty>& outProps) const
+{
+	FG_DOREPCONDITIONAL(UChocolateResourceSinkComponent, nextTrainPartIndex);
+}
+
+bool UChocolateResourceSinkComponent::IsPropertyRelevantForConnection(UNetConnection* netConnection, const FProperty* property) const
+{
+	return mReplicationRelevancyOwner && mReplicationRelevancyOwner->IsPropertyRelevantForConnection(netConnection, property);
+}
+
+void UChocolateResourceSinkComponent::SetReplicationRelevancyOwner(UObject* relevancyOwner)
+{
+	if (!relevancyOwner->Implements<UFGConditionalReplicationInterface>()){
+		UE_LOGFMT(LogChocolateResourceSinkComponent, Error, "UChocolateResourceSinkComponent::SetReplicationRelevancyOwner() - Invalid relevancy owner!");
+		return;
+	}
+	
+	mReplicationRelevancyOwner.SetObject(relevancyOwner);
+	mReplicationRelevancyOwner.SetInterface(Cast<IFGConditionalReplicationInterface>(relevancyOwner));
+	mReplicationRelevancyOwner->OnInvalidateRelevantPropertiesCache().AddUObject(this, &UChocolateResourceSinkComponent::OnRelevancyOwnerInvalidatedRelevantPropertiesCache);
+}
+
+void UChocolateResourceSinkComponent::OnRelevancyOwnerInvalidatedRelevantPropertiesCache() const
+{
+	mPropertyReplicator.InvalidateRelevantPropertiesCache();
 }
 
 void UChocolateResourceSinkComponent::FactoryCollectInput() {
