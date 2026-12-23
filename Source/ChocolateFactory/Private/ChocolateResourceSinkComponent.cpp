@@ -31,7 +31,9 @@ void UChocolateResourceSinkComponent::GetLifetimeReplicatedProps(TArray<FLifetim
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
-	DOREPLIFETIME(UChocolateResourceSinkComponent, mPropertyReplicator);
+	FDoRepLifetimeParams replicationParams;
+	replicationParams.bIsPushBased = true;
+	DOREPLIFETIME_WITH_PARAMS_FAST(UChocolateResourceSinkComponent, mPropertyReplicator, replicationParams);
 }
 
 void UChocolateResourceSinkComponent::GetConditionalReplicatedProps(TArray<FFGCondReplicatedProperty>& outProps) const
