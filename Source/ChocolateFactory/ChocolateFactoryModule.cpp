@@ -1,6 +1,7 @@
 #include "ChocolateFactoryModule.h"
 
 #include "ChocolateResourceSinkComponent.h"
+#include "LightweightLoadFix.h"
 
 IMPLEMENT_GAME_MODULE(FChocolateFactoryModule, ChocolateFactory);
 DEFINE_LOG_CATEGORY(LogChocolateFactoryModule);
@@ -9,6 +10,8 @@ void FChocolateFactoryModule::StartupModule()
 {
 	if (!WITH_EDITOR)
 	{
+		InstallLightweightLoadFix();
+
 		PurchaseResourceSinkSchematicsHandle = SUBSCRIBE_UOBJECT_METHOD(AFGBuildableResourceSinkShop, PurchaseResourceSinkSchematics, PurchaseResourceSinkSchematicsHook);
 		CanAffordResourceSinkSchematicsHandle = SUBSCRIBE_UOBJECT_METHOD(AFGResourceSinkSubsystem, CanAffordResourceSinkSchematics, CanAffordResourceSinkSchematicsHook);
 		GetCostOfSchematicsHandle = SUBSCRIBE_UOBJECT_METHOD(AFGResourceSinkSubsystem, GetCostOfSchematics, GetCostOfSchematicsHook);
