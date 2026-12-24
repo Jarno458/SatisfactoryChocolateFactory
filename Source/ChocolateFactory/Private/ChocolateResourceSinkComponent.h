@@ -9,6 +9,20 @@
 
 DECLARE_LOG_CATEGORY_EXTERN(LogChocolateResourceSinkComponent, Log, All);
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(
+	FOnTrainSinkCycleReset,
+	bool,
+	TrainCompleted
+);
+
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(
+	FOnScoreChanged,
+	int32,
+	NewScore
+);
+
+
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
 class UChocolateResourceSinkComponent : public UActorComponent, public IFGSaveInterface, public IFGConditionalReplicationInterface
 {
@@ -32,7 +46,7 @@ class UChocolateResourceSinkComponent : public UActorComponent, public IFGSaveIn
 public:
 	UChocolateResourceSinkComponent();
 
-	UFUNCTION(BlueprintPure, DisplayName = "Get Additional Depots Per Player Data")
+	UFUNCTION(BlueprintPure, DisplayName = "Get Chocolate Sink Component")
 	static UChocolateResourceSinkComponent* Get(const AFGBuildableResourceSink* sink);
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -64,5 +78,8 @@ public:
 	TArray<TSubclassOf<UFGItemDescriptor>> GetOrderedTrainParts() const { return OrderedTrainParts; }
 
 	void FactoryCollectInput();
+
+	UPROPERTY(BlueprintAssignable, Category = "Events")
+	FOnTrainSinkCycleReset OnTrainSinkCycleReset;
 };
 

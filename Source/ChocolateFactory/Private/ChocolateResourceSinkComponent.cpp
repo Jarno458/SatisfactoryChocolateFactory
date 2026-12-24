@@ -84,10 +84,9 @@ void UChocolateResourceSinkComponent::FactoryCollectInput() {
 	if (!input->Factory_PeekOutput(items) || items.Num() == 0)
 		return;
 
-	size_t itemIndex = 0;
-	while (itemIndex < items.Num())
+	for (const FInventoryItem& item : items)
 	{
-		const TSubclassOf<UFGItemDescriptor> itemClass = items[itemIndex].GetItemClass();
+		const TSubclassOf<UFGItemDescriptor> itemClass = item.GetItemClass();
 		if (!IsValid(itemClass))
 			continue;
 
@@ -112,7 +111,5 @@ void UChocolateResourceSinkComponent::FactoryCollectInput() {
 			// failed to sink in order
 			nextTrainPartIndex = 0;
 		}
-
-		itemIndex++;
 	}
 }
