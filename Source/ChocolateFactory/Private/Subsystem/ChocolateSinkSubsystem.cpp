@@ -125,6 +125,38 @@ void AChocolateSinkSubsystem::CompleteTrainSink()
 	sinkPointsUpdated = true;
 }
 
+FInventoryStack AChocolateSinkSubsystem::ClaimGoldenTickets()
+{
+	FInventoryStack goldenTickets;
+
+	FScopeLock Lock(&SinkMutex);
+	{
+		int obtainable = FMath::Min(SinkPoints.TotalGoldenTickets, UFGItemDescriptor::GetStackSize(GoldenCouponClass));
+
+		goldenTickets = FInventoryStack(obtainable, GoldenCouponClass);
+
+		SinkPoints.TotalGoldenTickets -= obtainable;
+	}
+
+	MARK_PROPERTY_DIRTY_FROM_NAME(AChocolateSinkSubsystem, SinkPoints, this);
+
+	sinkPointsUpdated = true;
+
+	return goldenTickets;
+}
+
+void AChocolateSinkSubsystem::ReturnTickets(int NumberOfGoldenTickets)
+{
+	FScopeLock Lock(&SinkMutex);
+	{
+		SinkPoints.TotalGoldenTickets += NumberOfGoldenTickets;
+	}
+
+	MARK_PROPERTY_DIRTY_FROM_NAME(AChocolateSinkSubsystem, SinkPoints, this);
+
+	sinkPointsUpdated = true;
+}
+
 void AChocolateSinkSubsystem::OnNewPointsReplicated() const
 {
 	OnPointsChanged.Broadcast(SinkPoints);

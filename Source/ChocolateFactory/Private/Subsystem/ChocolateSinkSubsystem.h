@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "FGInventoryComponent.h"
 #include "FGResourceSinkSubsystem.h"
 #include "Subsystem/ModSubsystem.h"
 
@@ -31,7 +32,7 @@ public:
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPointsChanged, const FChocolateReplicatedSinkPoints&, SinkPoints);
 
 UCLASS()
-class AChocolateSinkSubsystem : public AModSubsystem
+class AChocolateSinkSubsystem : public AModSubsystem, public IFGSaveInterface
 {
 	GENERATED_BODY()
 
@@ -48,9 +49,22 @@ protected:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
 
+	// Begin IFGSaveInterface
+	virtual void PreSaveGame_Implementation(int32 saveVersion, int32 gameVersion) override {};
+	virtual void PostSaveGame_Implementation(int32 saveVersion, int32 gameVersion) override {};
+	virtual void PreLoadGame_Implementation(int32 saveVersion, int32 gameVersion) override {};
+	virtual void PostLoadGame_Implementation(int32 saveVersion, int32 gameVersion) override {};
+	virtual void GatherDependencies_Implementation(TArray<UObject*>& out_dependentObjects) override {};
+	virtual bool NeedTransform_Implementation() override { return false; };
+	virtual bool ShouldSave_Implementation() const override { return true; };
+	// End IFSaveInterface
+
 public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	TSubclassOf<UFGItemDescriptor> GoldenCouponClass;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	TSubclassOf<UFGItemDescriptor> CoalClass;
 
 private:
 	bool isInitialized = false;
@@ -77,6 +91,9 @@ public:
 	TArray<float> GetGraphPointHistory() const { return graphPointHistory; }
 	
 	void CompleteTrainSink();
+
+	FInventoryStack ClaimGoldenTickets();
+	void ReturnTickets(int NumberOfGoldenTickets);
 
 	UPROPERTY(BlueprintAssignable, Category = "Events")
 	FOnPointsChanged OnPointsChanged;
