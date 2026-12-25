@@ -15,18 +15,12 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(
 	TrainCompleted
 );
 
-
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(
-	FOnScoreChanged,
-	int32,
-	NewScore
-);
-
-
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
 class UChocolateResourceSinkComponent : public UActorComponent, public IFGSaveInterface, public IFGConditionalReplicationInterface
 {
 	GENERATED_BODY()
+
+	virtual void BeginPlay() override;
 
 	// Begin IFGSaveInterface
 	virtual void PreSaveGame_Implementation(int32 saveVersion, int32 gameVersion) override {};
@@ -58,11 +52,9 @@ private:
 	UPROPERTY(SaveGame, meta = (FGReplicated))
 	int8 nextTrainPartIndex = 0;
 
-	/** The owner of this component that dictates when it becomes relevant */
 	UPROPERTY()
 	TScriptInterface<IFGConditionalReplicationInterface> mReplicationRelevancyOwner;
 
-	/** Property replicator for conditionally replicating details */
 	UPROPERTY(Replicated, Transient, meta = (FGPropertyReplicator))
 	FFGConditionalPropertyReplicator mPropertyReplicator;
 

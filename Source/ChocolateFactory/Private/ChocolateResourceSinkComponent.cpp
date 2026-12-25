@@ -41,6 +41,14 @@ void UChocolateResourceSinkComponent::GetConditionalReplicatedProps(TArray<FFGCo
 	FG_DOREPCONDITIONAL(UChocolateResourceSinkComponent, nextTrainPartIndex);
 }
 
+void UChocolateResourceSinkComponent::BeginPlay()
+{
+	Super::BeginPlay();
+
+	if (GetOwner()->HasAuthority())
+		SetReplicationRelevancyOwner(GetOwner());
+}
+
 bool UChocolateResourceSinkComponent::IsPropertyRelevantForConnection(UNetConnection* netConnection, const FProperty* property) const
 {
 	return mReplicationRelevancyOwner && mReplicationRelevancyOwner->IsPropertyRelevantForConnection(netConnection, property);
@@ -65,12 +73,10 @@ void UChocolateResourceSinkComponent::OnRelevancyOwnerInvalidatedRelevantPropert
 
 void UChocolateResourceSinkComponent::FactoryCollectInput() {
 	AActor* actor = GetOwner();
-
 	if (!IsValid(actor) || !actor->HasAuthority())
 		return;
 
 	const AFGBuildableResourceSink* sink = Cast<AFGBuildableResourceSink>(actor);
-
 	if (!IsValid(sink))
 		return;
 
@@ -83,6 +89,8 @@ void UChocolateResourceSinkComponent::FactoryCollectInput() {
 	TArray<FInventoryItem> items;
 	if (!input->Factory_PeekOutput(items) || items.Num() == 0)
 		return;
+
+	int oldValue = nextTrainPartIndex;
 
 	for (const FInventoryItem& item : items)
 	{
@@ -101,9 +109,7 @@ void UChocolateResourceSinkComponent::FactoryCollectInput() {
 				
 				AChocolateSinkSubsystem* ChocolateSinkSubsystem = AChocolateSinkSubsystem::Get(GetWorld());
 				if (IsValid(ChocolateSinkSubsystem))
-				{
-					ChocolateSinkSubsystem->RewardGoldenTickets(1);
-				}
+					ChocolateSinkSubsystem->CompleteTrainSink();
 			}
 		}
 		else
@@ -112,4 +118,7 @@ void UChocolateResourceSinkComponent::FactoryCollectInput() {
 			nextTrainPartIndex = 0;
 		}
 	}
+
+	if (oldValue != nextTrainPartIndex)
+		mPropertyReplicator.MarkPropertyDirty(GET_MEMBER_NAME_CHECKED(UChocolateResourceSinkComponent, nextTrainPartIndex));
 }

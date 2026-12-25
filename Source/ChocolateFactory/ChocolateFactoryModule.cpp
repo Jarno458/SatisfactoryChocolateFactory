@@ -15,14 +15,8 @@ void FChocolateFactoryModule::StartupModule()
 		PurchaseResourceSinkSchematicsHandle = SUBSCRIBE_UOBJECT_METHOD(AFGBuildableResourceSinkShop, PurchaseResourceSinkSchematics, PurchaseResourceSinkSchematicsHook);
 		CanAffordResourceSinkSchematicsHandle = SUBSCRIBE_UOBJECT_METHOD(AFGResourceSinkSubsystem, CanAffordResourceSinkSchematics, CanAffordResourceSinkSchematicsHook);
 		GetCostOfSchematicsHandle = SUBSCRIBE_UOBJECT_METHOD(AFGResourceSinkSubsystem, GetCostOfSchematics, GetCostOfSchematicsHook);
-
-        // cannot use UOBJECT method here, as it does not suppport virtual methods
-        /*AFGBuildableResourceSink* circuitSubsystem = GetMutableDefault<AFGBuildableResourceSink>();
-	    SinkFactoryCollectInputHandle = SUBSCRIBE_METHOD_VIRTUAL(AFGBuildableResourceSink::Factory_CollectInput_Implementation, circuitSubsystem, [this](auto& func, AFGBuildableResourceSink* self, float deltaTime) {
-			TickCircuitSubsystem(func, self, deltaTime);
-		});*/
         SinkFactoryCollectInputHandle = SUBSCRIBE_UOBJECT_METHOD(AFGBuildableResourceSink, Factory_CollectInput_Implementation, SinkFactoryCollectInputHook);
-
+        CalculateAccumulatedPointsPastIntervalHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(AFGResourceSinkSubsystem, CalculateAccumulatedPointsPastInterval, CalculateAccumulatedPointsPastInterval);
 	}
 }
 
@@ -38,7 +32,8 @@ void FChocolateFactoryModule::ShutdownModule()
             UNSUBSCRIBE_UOBJECT_METHOD(AFGResourceSinkSubsystem, GetCostOfSchematics, GetCostOfSchematicsHandle);
         if (SinkFactoryCollectInputHandle.IsValid())
             UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableResourceSink, Factory_CollectInput_Implementation, SinkFactoryCollectInputHandle);
-            //UNSUBSCRIBE_METHOD(AFGBuildableResourceSink::Factory_CollectInput_Implementation, SinkFactoryCollectInputHandle);
+        if (CalculateAccumulatedPointsPastIntervalHandle.IsValid())
+            UNSUBSCRIBE_UOBJECT_METHOD(AFGResourceSinkSubsystem, CalculateAccumulatedPointsPastInterval, CalculateAccumulatedPointsPastIntervalHandle);
 	}
 }
 
@@ -89,8 +84,6 @@ void FChocolateFactoryModule::PurchaseResourceSinkSchematicsHook(TCallScope<bool
 
 void FChocolateFactoryModule::CanAffordResourceSinkSchematicsHook(TCallScope<bool(*)(const AFGResourceSinkSubsystem*, UFGInventoryComponent*, TArray<TSubclassOf<UFGSchematic>>)>& func, const AFGResourceSinkSubsystem* sinkSubsystem, UFGInventoryComponent* playerInventory, TArray<TSubclassOf<UFGSchematic>> schematics)
 {
-    UE_LOGFMT(LogChocolateFactoryModule, Display, "AFGResourceSinkSubsystem::CanAffordResourceSinkSchematics()");
-
     if (!IsValid(sinkSubsystem) || !IsValid(playerInventory)) {
         UE_LOGFMT(LogChocolateFactoryModule, Error, "AFGResourceSinkSubsystem::CanAffordResourceSinkSchematics() - sink subsystem or inventory is not valid");
         return;
@@ -110,8 +103,6 @@ void FChocolateFactoryModule::CanAffordResourceSinkSchematicsHook(TCallScope<boo
 
 void FChocolateFactoryModule::GetCostOfSchematicsHook(TCallScope<int(*)(const AFGResourceSinkSubsystem*, TArray<TSubclassOf<UFGSchematic>>)> & func, const AFGResourceSinkSubsystem* sinkSubsystem, const TArray<TSubclassOf<UFGSchematic>>& schematics)
 {
-    UE_LOGFMT(LogChocolateFactoryModule, Display, "ChocolateFactoryModule::GetCostOfSchematicsHook()");
-
     if (!IsValid(sinkSubsystem))
     {
         UE_LOGFMT(LogChocolateFactoryModule, Error, "GetCostOfSchematicsHook() - SinkSubsystem is not valid");
@@ -214,4 +205,19 @@ void FChocolateFactoryModule::SinkFactoryCollectInputHook(TCallScope<void(*)(AFG
     }
 
     ChocolateResourceSinkComponent->FactoryCollectInput();
+}
+
+void FChocolateFactoryModule::CalculateAccumulatedPointsPastInterval(AFGResourceSinkSubsystem* sink)
+{
+   if (!IsValid(sink) || !sink->HasAuthority())
+      return;
+
+   AChocolateSinkSubsystem* ChocolateSinkSubsystem = AChocolateSinkSubsystem::Get(sink->GetWorld());
+   if (!IsValid(ChocolateSinkSubsystem))
+   {
+      UE_LOGFMT(LogChocolateFactoryModule, Error, "AFGBuildableResourceSinkShop::CalculateAccumulatedPointsPastInterval() - ChocolateSinkSubsystem is not valid");
+      return;
+   }
+
+    ChocolateSinkSubsystem->CalculateAccumulatedPointsPastInterval();
 }

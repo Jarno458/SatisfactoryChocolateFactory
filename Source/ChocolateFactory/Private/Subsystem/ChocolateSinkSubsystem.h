@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "FGResourceSinkSubsystem.h"
 #include "Subsystem/ModSubsystem.h"
 
 #include "Resources/FGItemDescriptor.h"
@@ -8,6 +9,26 @@
 #include "ChocolateSinkSubsystem.generated.h"
 
 DECLARE_LOG_CATEGORY_EXTERN(LogChocolateSinkSubsystem, Log, All);
+
+constexpr int64 TRAIN_POINTS_VALUE = 10000;
+
+USTRUCT(BlueprintType)
+struct FChocolateReplicatedSinkPoints
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY(SaveGame, BlueprintReadOnly)
+	int64 PointsUntilNextGoldenTicket;
+
+	UPROPERTY(SaveGame, BlueprintReadOnly)
+	int64 TotalPointsForGoldenTicket;
+
+	UPROPERTY(SaveGame, BlueprintReadOnly)
+	int TotalGoldenTickets;
+};
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPointsChanged, const FChocolateReplicatedSinkPoints&, SinkPoints);
 
 UCLASS()
 class AChocolateSinkSubsystem : public AModSubsystem
@@ -32,18 +53,38 @@ public:
 	TSubclassOf<UFGItemDescriptor> GoldenCouponClass;
 
 private:
+	bool isInitialized = false;
+
+	FCriticalSection SinkMutex;
+
+	bool sinkPointsUpdated = false;
+
 	UPROPERTY(SaveGame, Replicated)
-	int totalGoldenTickets;
+	TArray<float> graphPointHistory;
+
+	std::atomic_int64_t accumulatedPointsPastInterval;
 
 public:
-	UFUNCTION(BlueprintPure)
-	TSubclassOf<UFGItemDescriptor> GetGoldenCouponClass() const { return GoldenCouponClass; };
+	UPROPERTY(SaveGame, BlueprintReadOnly, ReplicatedUsing = OnNewPointsReplicated)
+	FChocolateReplicatedSinkPoints SinkPoints;
 
 	UFUNCTION(BlueprintPure)
-	int GetTotalGoldenTickets() const { return totalGoldenTickets; };
+	TSubclassOf<UFGItemDescriptor> GetGoldenCouponClass() const { return GoldenCouponClass; }
 
-	void RewardGoldenTickets(int count);
+	void CalculateAccumulatedPointsPastInterval();
+
+	UFUNCTION(BlueprintCallable)
+	TArray<float> GetGraphPointHistory() const { return graphPointHistory; }
+	
+	void CompleteTrainSink();
+
+	UPROPERTY(BlueprintAssignable, Category = "Events")
+	FOnPointsChanged OnPointsChanged;
 
 private:
+	void InitializeFromTick(const AFGResourceSinkSubsystem* resourceSinkSubsystem);
 
+public:
+	UFUNCTION() // For event hookup
+	void OnNewPointsReplicated() const;
 };
