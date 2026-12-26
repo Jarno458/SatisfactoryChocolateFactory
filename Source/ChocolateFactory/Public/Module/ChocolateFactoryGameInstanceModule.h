@@ -32,7 +32,8 @@ public:
 	TMap<TSubclassOf<AFGBuildable>, TSubclassOf<UFGFactorySkinActorData>> SkinOverrides;
 
 private:
-	TArray<AFGBuildable*> buildableCDOs;
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<AFGBuildable>> buildableCDOs;
 
 	void ApplySkinOverrides();
 

@@ -41,6 +41,14 @@ void UChocolateResourceSinkComponent::GetConditionalReplicatedProps(TArray<FFGCo
 	FG_DOREPCONDITIONAL(UChocolateResourceSinkComponent, nextTrainPartIndex);
 }
 
+void UChocolateResourceSinkComponent::BeginPlay()
+{
+	Super::BeginPlay();
+
+	if (GetOwner()->HasAuthority())
+		SetReplicationRelevancyOwner(GetOwner());
+}
+
 bool UChocolateResourceSinkComponent::IsPropertyRelevantForConnection(UNetConnection* netConnection, const FProperty* property) const
 {
 	return mReplicationRelevancyOwner && mReplicationRelevancyOwner->IsPropertyRelevantForConnection(netConnection, property);
@@ -65,12 +73,10 @@ void UChocolateResourceSinkComponent::OnRelevancyOwnerInvalidatedRelevantPropert
 
 void UChocolateResourceSinkComponent::FactoryCollectInput() {
 	AActor* actor = GetOwner();
-
 	if (!IsValid(actor) || !actor->HasAuthority())
 		return;
 
 	const AFGBuildableResourceSink* sink = Cast<AFGBuildableResourceSink>(actor);
-
 	if (!IsValid(sink))
 		return;
 
@@ -84,10 +90,11 @@ void UChocolateResourceSinkComponent::FactoryCollectInput() {
 	if (!input->Factory_PeekOutput(items) || items.Num() == 0)
 		return;
 
-	size_t itemIndex = 0;
-	while (itemIndex < items.Num())
+	int oldValue = nextTrainPartIndex;
+
+	for (const FInventoryItem& item : items)
 	{
-		const TSubclassOf<UFGItemDescriptor> itemClass = items[itemIndex].GetItemClass();
+		const TSubclassOf<UFGItemDescriptor> itemClass = item.GetItemClass();
 		if (!IsValid(itemClass))
 			continue;
 
@@ -102,9 +109,7 @@ void UChocolateResourceSinkComponent::FactoryCollectInput() {
 				
 				AChocolateSinkSubsystem* ChocolateSinkSubsystem = AChocolateSinkSubsystem::Get(GetWorld());
 				if (IsValid(ChocolateSinkSubsystem))
-				{
-					ChocolateSinkSubsystem->RewardGoldenTickets(1);
-				}
+					ChocolateSinkSubsystem->CompleteTrainSink();
 			}
 		}
 		else
@@ -112,7 +117,8 @@ void UChocolateResourceSinkComponent::FactoryCollectInput() {
 			// failed to sink in order
 			nextTrainPartIndex = 0;
 		}
-
-		itemIndex++;
 	}
+
+	if (oldValue != nextTrainPartIndex)
+		mPropertyReplicator.MarkPropertyDirty(GET_MEMBER_NAME_CHECKED(UChocolateResourceSinkComponent, nextTrainPartIndex));
 }

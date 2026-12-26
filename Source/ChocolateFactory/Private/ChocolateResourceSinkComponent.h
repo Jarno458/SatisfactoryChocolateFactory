@@ -9,10 +9,18 @@
 
 DECLARE_LOG_CATEGORY_EXTERN(LogChocolateResourceSinkComponent, Log, All);
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(
+	FOnTrainSinkCycleReset,
+	bool,
+	TrainCompleted
+);
+
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
 class UChocolateResourceSinkComponent : public UActorComponent, public IFGSaveInterface, public IFGConditionalReplicationInterface
 {
 	GENERATED_BODY()
+
+	virtual void BeginPlay() override;
 
 	// Begin IFGSaveInterface
 	virtual void PreSaveGame_Implementation(int32 saveVersion, int32 gameVersion) override {};
@@ -32,7 +40,7 @@ class UChocolateResourceSinkComponent : public UActorComponent, public IFGSaveIn
 public:
 	UChocolateResourceSinkComponent();
 
-	UFUNCTION(BlueprintPure, DisplayName = "Get Additional Depots Per Player Data")
+	UFUNCTION(BlueprintPure, DisplayName = "Get Chocolate Sink Component")
 	static UChocolateResourceSinkComponent* Get(const AFGBuildableResourceSink* sink);
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -44,11 +52,9 @@ private:
 	UPROPERTY(SaveGame, meta = (FGReplicated))
 	int8 nextTrainPartIndex = 0;
 
-	/** The owner of this component that dictates when it becomes relevant */
 	UPROPERTY()
 	TScriptInterface<IFGConditionalReplicationInterface> mReplicationRelevancyOwner;
 
-	/** Property replicator for conditionally replicating details */
 	UPROPERTY(Replicated, Transient, meta = (FGPropertyReplicator))
 	FFGConditionalPropertyReplicator mPropertyReplicator;
 
@@ -64,5 +70,8 @@ public:
 	TArray<TSubclassOf<UFGItemDescriptor>> GetOrderedTrainParts() const { return OrderedTrainParts; }
 
 	void FactoryCollectInput();
+
+	UPROPERTY(BlueprintAssignable, Category = "Events")
+	FOnTrainSinkCycleReset OnTrainSinkCycleReset;
 };
 
