@@ -11,7 +11,7 @@ DEFINE_LOG_CATEGORY(LogChocolateResourceSinkComponent);
 UChocolateResourceSinkComponent::UChocolateResourceSinkComponent() {
 	PrimaryComponentTick.bCanEverTick = true;
 	PrimaryComponentTick.bStartWithTickEnabled = true;
-	PrimaryComponentTick.TickInterval = 0.1f;
+	PrimaryComponentTick.TickInterval = 0.0f;
 
 	SetIsReplicatedByDefault(true);
 }
@@ -39,6 +39,7 @@ void UChocolateResourceSinkComponent::GetLifetimeReplicatedProps(TArray<FLifetim
 void UChocolateResourceSinkComponent::GetConditionalReplicatedProps(TArray<FFGCondReplicatedProperty>& outProps) const
 {
 	FG_DOREPCONDITIONAL(UChocolateResourceSinkComponent, nextTrainPartIndex);
+	FG_DOREPCONDITIONAL_WITH_NOTIFY(UChocolateResourceSinkComponent, trainCompleted, OnRep_TrainCompleted);
 }
 
 void UChocolateResourceSinkComponent::BeginPlay()
@@ -106,6 +107,9 @@ void UChocolateResourceSinkComponent::FactoryCollectInput() {
 			{
 				// completed the train
 				nextTrainPartIndex = 0;
+				trainCompleted = TrainResult::Success;
+				mPropertyReplicator.MarkPropertyDirty(GET_MEMBER_NAME_CHECKED(UChocolateResourceSinkComponent, trainCompleted));
+				OnRep_TrainCompleted();
 				
 				AChocolateSinkSubsystem* ChocolateSinkSubsystem = AChocolateSinkSubsystem::Get(GetWorld());
 				if (IsValid(ChocolateSinkSubsystem))
@@ -116,9 +120,20 @@ void UChocolateResourceSinkComponent::FactoryCollectInput() {
 		{
 			// failed to sink in order
 			nextTrainPartIndex = 0;
+			trainCompleted = TrainResult::Failure;
+			mPropertyReplicator.MarkPropertyDirty(GET_MEMBER_NAME_CHECKED(UChocolateResourceSinkComponent, trainCompleted));
+			OnRep_TrainCompleted();
 		}
 	}
 
 	if (oldValue != nextTrainPartIndex)
 		mPropertyReplicator.MarkPropertyDirty(GET_MEMBER_NAME_CHECKED(UChocolateResourceSinkComponent, nextTrainPartIndex));
+}
+
+void UChocolateResourceSinkComponent::OnRep_TrainCompleted() const
+{
+	if (trainCompleted == TrainResult::Success)
+		OnTrainSinkCycleReset.Broadcast(true);
+	else if (trainCompleted == TrainResult::Failure)
+		OnTrainSinkCycleReset.Broadcast(false); 
 }

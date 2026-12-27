@@ -15,6 +15,13 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(
 	TrainCompleted
 );
 
+UENUM(BlueprintType)
+enum class TrainResult : uint8 {
+	None = 0,
+	Success = 1,
+	Failure = 2,
+};
+
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
 class UChocolateResourceSinkComponent : public UActorComponent, public IFGSaveInterface, public IFGConditionalReplicationInterface
 {
@@ -52,6 +59,9 @@ private:
 	UPROPERTY(SaveGame, meta = (FGReplicated))
 	int8 nextTrainPartIndex = 0;
 
+	UPROPERTY(SaveGame, meta = (FGReplicatedUsing = OnRep_TrainCompleted))
+	TrainResult trainCompleted = TrainResult::None;
+
 	UPROPERTY()
 	TScriptInterface<IFGConditionalReplicationInterface> mReplicationRelevancyOwner;
 
@@ -73,5 +83,8 @@ public:
 
 	UPROPERTY(BlueprintAssignable, Category = "Events")
 	FOnTrainSinkCycleReset OnTrainSinkCycleReset;
+
+	UFUNCTION()
+	void OnRep_TrainCompleted() const;
 };
 
