@@ -2,9 +2,13 @@
 
 #include "ChocolateResourceSinkComponent.h"
 #include "LightweightLoadFix.h"
+#include "ModLoading/PluginModuleLoader.h"
+#include "Module/ChocolateFactoryGameInstanceModule.h"
 
 IMPLEMENT_GAME_MODULE(FChocolateFactoryModule, ChocolateFactory);
 DEFINE_LOG_CATEGORY(LogChocolateFactoryModule);
+
+TMap<TSubclassOf<UFGItemDescriptor>, TSubclassOf<UFGItemDescriptor>> FChocolateFactoryModule::PipelineIndicatorDescriptorOverrides;
 
 void FChocolateFactoryModule::StartupModule()
 {
@@ -19,6 +23,7 @@ void FChocolateFactoryModule::StartupModule()
 		SinkFactoryCollectInputHandle = SUBSCRIBE_UOBJECT_METHOD(AFGBuildableResourceSink, Factory_CollectInput_Implementation, SinkFactoryCollectInputHook);
 		SinkClaimCouponsHandle = SUBSCRIBE_UOBJECT_METHOD(AFGBuildableResourceSink, ClaimCoupons, SinkClaimCouponsHook);
 		ReturnUnclaimedCouponsHandle = SUBSCRIBE_UOBJECT_METHOD(AFGBuildableResourceSink, ReturnUnclaimedCoupons, SinkReturnUnclaimedCouponsHook);
+		PipeUpdateVisualsHandle = SUBSCRIBE_UOBJECT_METHOD(AFGBuildablePipelineFlowIndicator, UpdateVisuals, PipeUpdateVisualsHook);
 	}
 }
 
@@ -36,6 +41,10 @@ void FChocolateFactoryModule::ShutdownModule()
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableResourceSink, Factory_CollectInput_Implementation, SinkFactoryCollectInputHandle);
 		if (CalculateAccumulatedPointsPastIntervalHandle.IsValid())
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGResourceSinkSubsystem, CalculateAccumulatedPointsPastInterval, CalculateAccumulatedPointsPastIntervalHandle);
+		if (SinkClaimCouponsHandle.IsValid())
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableResourceSink, ClaimCoupons, SinkClaimCouponsHandle);
+		if (ReturnUnclaimedCouponsHandle.IsValid())
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableResourceSink, ReturnUnclaimedCoupons, ReturnUnclaimedCouponsHandle);
 	}
 }
 
@@ -282,6 +291,27 @@ void FChocolateFactoryModule::SinkReturnUnclaimedCouponsHook(TCallScope<void(*)(
 	func.Cancel();
 }
 
+void FChocolateFactoryModule::PipeUpdateVisualsHook(TCallScope<void(*)(AFGBuildablePipelineFlowIndicator*, float)>& func, AFGBuildablePipelineFlowIndicator* pipe, float dt)
+{
+	if (!IsValid(pipe)) {
+		return;
+	}
+
+	//value cached as retrieval causes major FPS loss
+	if (PipelineIndicatorDescriptorOverrides.IsEmpty())
+	{
+		UChocolateFactoryGameInstanceModule* chocolateFactoryGameInstanceModule = GetGameInstanceModule();
+		if (IsValid(chocolateFactoryGameInstanceModule)) {
+			PipelineIndicatorDescriptorOverrides = chocolateFactoryGameInstanceModule->PipelineIndicatorDescriptorOverrides;
+		}
+	}
+
+	TSubclassOf<UFGItemDescriptor> fluidDescriptor = pipe->GetmFluidDescriptor();
+	if (PipelineIndicatorDescriptorOverrides.Contains(fluidDescriptor)) {
+		pipe->SetmFluidDescriptor(PipelineIndicatorDescriptorOverrides[fluidDescriptor]);
+	}
+}
+
 void FChocolateFactoryModule::CalculateAccumulatedPointsPastInterval(AFGResourceSinkSubsystem* sink)
 {
 	if (!IsValid(sink) || !sink->HasAuthority())
@@ -295,4 +325,15 @@ void FChocolateFactoryModule::CalculateAccumulatedPointsPastInterval(AFGResource
 	}
 
 	ChocolateSinkSubsystem->CalculateAccumulatedPointsPastInterval();
+}
+
+UChocolateFactoryGameInstanceModule* FChocolateFactoryModule::GetGameInstanceModule()
+{
+	TArray<FDiscoveredModule> modules = FPluginModuleLoader::FindRootModulesOfType(UChocolateFactoryGameInstanceModule::StaticClass());
+	if (modules.Num() != 1)
+		return nullptr;
+
+	TSubclassOf<UChocolateFactoryGameInstanceModule> chocolateGameInstanceClass = modules[0].ModuleClass.Get();
+
+	return chocolateGameInstanceClass->GetDefaultObject<UChocolateFactoryGameInstanceModule>();
 }

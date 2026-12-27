@@ -36,6 +36,4 @@ private:
 	TArray<TObjectPtr<AFGBuildable>> buildableCDOs;
 
 	void ApplySkinOverrides();
-
-	void PipelineFlowIndicatorUpdateVisualsHook(TCallScope<void(*)(AFGBuildablePipelineFlowIndicator*, float)>& func, AFGBuildablePipelineFlowIndicator* pipelineFlowIndicator, float dt);
 };
