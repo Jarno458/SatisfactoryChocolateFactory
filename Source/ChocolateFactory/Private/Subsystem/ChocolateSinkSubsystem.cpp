@@ -113,9 +113,7 @@ void AChocolateSinkSubsystem::CompleteTrainSink()
 		if (newValue <= 0)
 		{
 			SinkPoints.TotalGoldenTickets++;
-
 			SinkPoints.TotalPointsForGoldenTicket *= 1.1f;
-
 			SinkPoints.PointsUntilNextGoldenTicket += (-newValue) + SinkPoints.TotalPointsForGoldenTicket;
 		}
 	}

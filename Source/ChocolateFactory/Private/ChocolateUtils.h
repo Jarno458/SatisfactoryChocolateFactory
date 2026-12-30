@@ -18,6 +18,7 @@ public:
 	UFUNCTION(BlueprintPure)
 	static UTexture2D* GetCostIconForSchematic(TSubclassOf<UFGSchematic> schematic);
 
+	 // SML's USMLBlueprintWidgetLibrary::FindChildWidgetsOfClass thinks is fine to return itzelf if the current widget is of the requested class
 	UFUNCTION(BlueprintCallable)
 	static UWidget* GetActualFirstChildWidgetOfClass(UWidget* rootWidget, TSubclassOf< UWidget > widgetClass);
 

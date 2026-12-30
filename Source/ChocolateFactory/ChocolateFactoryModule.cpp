@@ -45,6 +45,8 @@ void FChocolateFactoryModule::ShutdownModule()
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableResourceSink, ClaimCoupons, SinkClaimCouponsHandle);
 		if (ReturnUnclaimedCouponsHandle.IsValid())
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableResourceSink, ReturnUnclaimedCoupons, ReturnUnclaimedCouponsHandle);
+		if (PipeUpdateVisualsHandle.IsValid())
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildablePipelineFlowIndicator, UpdateVisuals, PipeUpdateVisualsHandle);
 	}
 }
 
