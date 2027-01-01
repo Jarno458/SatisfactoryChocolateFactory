@@ -59,12 +59,18 @@
 <span style="--x:36%;--size:10px;--speed:18s;--delay:-8s"></span>
 </div>
 
-# The Chocolate Factory
-
 ![Logo](https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/Logo.png)
 ![Intro1](https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/1.png)
 ![Intro2](https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/2.png)
 ![Intro3](https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/3.png)
+
+### Detailed Description
+
+The Chocolate Factory extends up the current FICSMAS content ingame, but unlike the tradiotional FICSMAS content this mod focuses on mod to late game factories using a wide variety of production buildings up to and including even a particle accelerator, It does not require anything from Tier 9 Hub Tier. 
+
+A MAM tree is made available by picking up a single FICSMAS gift, the tree focuses on chocolate production, starting with some basic ingredients build around Bauxite, as the only type of almond milk we can get on MASSAGE-2(A-B)b is alumond milk. while you process the food items into higher tiers, you will also find usage of FICSMAS content from the original game, such as `FICSMAS Actual Snow`, `FICSMAS Tree Branch`, `Candy Cane` and even a use for your large stockpiles of `FICSMAS Wonder Star`'s.
+
+Along with the MAM tree you will also unlock new decorative buildings, and the bottom of the tree you will unlock a new `AWESOME Sink` challenge, where you have to sink the 4 pieces of the `FICSMAS Chocolate Train` in the correct order to obtain legally distinct `Golden Tickets`, that you can use to buy FICSMAS goods in the `AWESOME Shop`, along the items available for purchase there are new decorative buildables, a new `Chocolate Locomotive Trinket` for you build gun and even the pinnacle of chocolate engineering as whole new `Chocolate Statue`
 
 ### Download and Installation
 
