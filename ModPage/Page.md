@@ -66,8 +66,38 @@
 ![Intro2](https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/2.png)
 ![Intro3](https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/3.png)
 
-[Download and Installation instructions are on the Github]()
+### Download and Installation
+
+[Download and Installation instructions are on the Github](https://github.com/Jarno458/SatisfactoryChocolateFactory)
+
+### Showcase Video
+
+<iframe width="560" height="315"
+  src="https://www.youtube.com/watch?v=IZrFMgpBi2E"
+  title="The Chocolate Factory (Showcase)"
+  allowfullscreen>
+</iframe>
+
+### Example Screenshots
+
+<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;">
+
+<a href="https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/1.png" target="_blank" rel="noopener noreferrer">
+  <img src="https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/1.png" alt="Example 1" style="width: 100%;">
+</a>
+
+<a href="https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/2.png" target="_blank" rel="noopener noreferrer">
+  <img src="https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/2.png" alt="Example 2" style="width: 100%;">
+</a>
+
+<a href="https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/3.png" target="_blank" rel="noopener noreferrer">
+  <img src="https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/3.png" alt="Example 3" style="width: 100%;">
+</a>
+
+<a href="https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/4.png" target="_blank" rel="noopener noreferrer">
+  <img src="https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/4.png" alt="Example 4" style="width: 100%;">
+</a>
 
 </div>
 
-
+</div>
