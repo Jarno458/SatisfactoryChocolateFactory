@@ -78,24 +78,26 @@
   allowfullscreen>
 </iframe>
 
+[![Watch the video](https://img.youtube.com/vi/IZrFMgpBi2E/hqdefault.jpg)](https://www.youtube.com/watch?v=IZrFMgpBi2E)
+
 ### Example Screenshots
 
 <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;">
 
-<a href="https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/1.png" target="_blank" rel="noopener noreferrer">
-  <img src="https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/1.png" alt="Example 1" style="width: 100%;">
+<a href="https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/Screenshot1.png" target="_blank" rel="noopener noreferrer">
+  <img src="https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/Screenshot1.png" alt="Example 1" style="width: 100%;">
 </a>
 
-<a href="https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/2.png" target="_blank" rel="noopener noreferrer">
-  <img src="https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/2.png" alt="Example 2" style="width: 100%;">
+<a href="https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/Screenshot2.png" target="_blank" rel="noopener noreferrer">
+  <img src="https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/Screenshot2.png" alt="Example 2" style="width: 100%;">
 </a>
 
-<a href="https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/3.png" target="_blank" rel="noopener noreferrer">
-  <img src="https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/3.png" alt="Example 3" style="width: 100%;">
+<a href="https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/Screenshot3.png" target="_blank" rel="noopener noreferrer">
+  <img src="https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/Screenshot3.png" alt="Example 3" style="width: 100%;">
 </a>
 
-<a href="https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/4.png" target="_blank" rel="noopener noreferrer">
-  <img src="https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/4.png" alt="Example 4" style="width: 100%;">
+<a href="https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/Screenshot4.png" target="_blank" rel="noopener noreferrer">
+  <img src="https://raw.githubusercontent.com/Jarno458/SatisfactoryChocolateFactory/main/ModPage/Images/Screenshot4.png" alt="Example 4" style="width: 100%;">
 </a>
 
 </div>
